@@ -218,7 +218,7 @@ SelectOptionLabel.displayName = 'SelectOptionLabel'
 
 export const SelectOptionItem = memo<SelectOptionItemProps>(
   ({ value, label, index, selected, created, ...props }) => {
-    const { highlightedRef, option, multi, ...itemProps } = useSelectItem({
+    const { highlightedRef, option, multi, key, ...itemProps } = useSelectItem({
       value,
       label,
       index,
@@ -232,6 +232,7 @@ export const SelectOptionItem = memo<SelectOptionItemProps>(
         {...((selected || multi) && { 'aria-selected': !!selected })}
         {...props}
         {...itemProps}
+        key={key}
       >
         <SelectOptionLabel label={option?.label || value} created={!!created} />
       </chakra.li>
@@ -250,9 +251,11 @@ export type SelectOptionVirtualItemProps = {
 
 export const SelectOptionVirtualItem = memo<SelectOptionVirtualItemProps>(
   ({ index, size, start, item, optionItemProps, ...rest }: any) => {
+    const { key, ...props } = optionItemProps(item.value, index)
+
     return (
       <SelectOptionItem
-        {...optionItemProps(item.value, index)}
+        {...props}
         style={{
           position: 'absolute',
           top: 0,
@@ -265,6 +268,7 @@ export const SelectOptionVirtualItem = memo<SelectOptionVirtualItemProps>(
         created={item.created}
         label={item.label}
         {...rest}
+        key={key}
       />
     )
   }
@@ -426,12 +430,14 @@ SelectInput.displayName = 'SelectInput'
 
 export const SelectedItem = memo<SelectedItemProps>(
   ({ value: _value, label: _label, ...props }) => {
-    const { onClick, __css, value, label, ...itemProps } = useSelectedItem({
-      value: _value,
-      label: _label || '',
-      key: props.key || ('' as any),
-      ...props,
-    })
+    const { onClick, __css, value, label, key, ...itemProps } = useSelectedItem(
+      {
+        value: _value,
+        label: _label || '',
+        key: props.key || ('' as any),
+        ...props,
+      }
+    )
 
     const tagSizeProps =
       {
@@ -453,6 +459,7 @@ export const SelectedItem = memo<SelectedItemProps>(
         {...(__css as any)}
         {...itemProps}
         role='listitem'
+        key={key}
       >
         <TagLabel>{label || value}</TagLabel>
         <TagCloseButton onClick={onClick} />
